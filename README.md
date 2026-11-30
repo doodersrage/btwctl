@@ -256,7 +256,7 @@ Version 0.7 renamed btw5-switch to **btwctl**, since it now supports more than t
 | Dongle | USB ID | Status |
 |---|---|---|
 | Creative BT-W5 | `041e:3130` | Everything tested on real hardware (see [Status](#status)) |
-| Creative BT-W6 | `041e:3132` | Confirmed by a user (firmware 1.1.260429.0814, Sennheiser MOMENTUM True Wireless 4): `status`, `ll` / `hq`, `info` and `dump`; aptX switching was [also reported](https://gist.github.com/RaphaelWimmer/0d0aab0bb361f6ca721de1896bc26876?permalink_comment_id=5351536) on another unit. It speaks the same protocol, so the rest is expected to work too, but hasn't been confirmed |
+| Creative BT-W6 | `041e:3132` | Confirmed by a user (firmware 1.1.260429.0814, Sennheiser MOMENTUM True Wireless 4): `status`, `ll` / `hq`, `info` and `dump`; aptX switching was [also reported](https://gist.github.com/RaphaelWimmer/0d0aab0bb361f6ca721de1896bc26876?permalink_comment_id=5351536) on another unit. `hfp off` changes the HFP setting (firmware 1.0.240906.0910, [#2](https://github.com/doodersrage/btwctl/issues/2)); how the microphone behaves hasn't been reported. `dump` also works on another unit with Bose headsets (firmware 1.1.260429.0814, [#4](https://github.com/doodersrage/btwctl/issues/4)); aptX switching with those hasn't been reported. It speaks the same protocol, so the rest is expected to work too, but hasn't been confirmed |
 | Other Creative BT-W dongles (BT-W3, BT-W4, …) | ? | Unknown; see below |
 
 Both supported dongles are found automatically. **BT-W6 owners:** please [report](https://github.com/doodersrage/btwctl/issues/new/choose) what works, ideally with the output of `btwctl dump`.
