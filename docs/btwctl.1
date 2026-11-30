@@ -54,8 +54,12 @@ Dongle model, firmware version and serial number.
 .BR paired " [" \-\-json "] [" \-\-names ]
 The 4 pairing slots.
 .TP
-.BR dump " [" \-\-json ]
+.BR dump " [" \-\-json "] [" \-\-redact ]
 Every readable register, for bug reports. Read\-only.
+.B \-\-redact
+hides the serial number, headset names and addresses, and other values that may identify you or
+the dongle. It can't be used with
+.BR \-v .
 .SS Settings
 .TP
 .BR ll ", " hq ", " toggle

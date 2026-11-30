@@ -47,6 +47,9 @@ GET_HFP, GET_AUTO_HFP, GET_APTX, GET_APTX_ACTIVE = 0x06, 0x07, 0x03, 0x08
 # follow the aptX mode, 09 is the device name ('BT-W6 08', e.g. for Auracast)
 # and 0a is a short string ('000000').
 GET_KEYS_ALL = range(0x00, 0x20)
+# keys 'dump --redact' hides: 04 differs between dongles (so may identify one), and
+# on the BT-W6 09 and 0a are text (maybe the Auracast name and passcode)
+PRIVATE_KEYS = (0x04, 0x09, 0x0a)
 
 INFO_FIRMWARE, INFO_SERIAL = 0x02, 0x03
 

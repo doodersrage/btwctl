@@ -44,7 +44,8 @@ _btwctl() {
         command) _describe -t commands 'btwctl command' commands ;;
         args)
             case $words[1] in
-                status|info|dump) _arguments '--json[machine-readable output]' ;;
+                status|info) _arguments '--json[machine-readable output]' ;;
+                dump) _arguments '--json[machine-readable output]' '--redact[hide identifying values]' ;;
                 paired) _arguments '--json[machine-readable output]' '--names[names only]' ;;
                 scan) _arguments '--json[machine-readable output]' '1:seconds:' ;;
                 hfp|auto-hfp) _arguments '1:state:(on off)' ;;

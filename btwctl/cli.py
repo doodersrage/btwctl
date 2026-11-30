@@ -13,7 +13,7 @@ import time
 from . import __version__
 from . import protocol as P
 from .device import (BTW5, REJECTED, BTW5Error, Busy, Gone, NotFound, PermissionDenied,
-                     read_dump, read_status, wait_for_device)
+                     read_dump, read_status, redact_dump, wait_for_device)
 
 
 def emit_json(obj):
@@ -68,6 +68,8 @@ def cmd_info(d, args):
 def cmd_dump(d, args):
     """Every readable register, for protocol exploration and bug reports."""
     out = read_dump(d)
+    if args.redact:
+        out = redact_dump(out)
     if args.json:
         return emit_json(out)
     for section, val in out.items():
@@ -574,7 +576,10 @@ def build_parser():
 
     add("status", cmd_status, "show connected headset, aptX, HFP and auto-HFP settings", True)
     add("info", cmd_info, "show firmware version and serial number", True)
-    add("dump", cmd_dump, "show every readable register (for protocol exploration and bug reports)", True)
+    p = add("dump", cmd_dump, "show every readable register (for protocol exploration and bug reports)", True)
+    p.add_argument("--redact", action="store_true",
+                   help="hide the serial number, headset names and addresses, and other values that "
+                        "may identify you or the dongle (for posting in public; not with -v)")
     add("ll", cmd_aptx, "aptX Adaptive Low Latency mode")
     add("hq", cmd_aptx, "aptX Adaptive High Quality mode")
     add("toggle", cmd_aptx, "switch between aptX Adaptive Low Latency and High Quality")
@@ -632,7 +637,10 @@ def build_parser():
 
 
 def main(argv=None):
-    args = build_parser().parse_args(argv)
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    if args.verbose and getattr(args, "redact", False):
+        ap.error("--redact can't be used with -v, which prints the raw data --redact hides")
     if args.usb_id:
         from .device import use_device
         try:

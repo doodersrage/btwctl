@@ -27,6 +27,7 @@ complete -c btwctl -n "not __fish_seen_subcommand_from $cmds" -a tray -d 'system
 complete -c btwctl -n "not __fish_seen_subcommand_from $cmds" -a raw -d 'send a raw command'
 
 complete -c btwctl -n "__fish_seen_subcommand_from status info dump scan paired" -l json -d 'machine-readable output'
+complete -c btwctl -n "__fish_seen_subcommand_from dump" -l redact -d 'hide identifying values'
 complete -c btwctl -n "__fish_seen_subcommand_from paired" -l names -d 'names only'
 complete -c btwctl -n "__fish_seen_subcommand_from hfp auto-hfp" -a 'on off'
 complete -c btwctl -n "__fish_seen_subcommand_from pair prefer" -a '(btwctl paired --names 2>/dev/null)' -d 'paired headset'

@@ -20,7 +20,8 @@ _btwctl() {
         return
     fi
     case $cmd in
-        status|info|dump) COMPREPLY=($(compgen -W "--json" -- "$cur")) ;;
+        status|info) COMPREPLY=($(compgen -W "--json" -- "$cur")) ;;
+        dump) COMPREPLY=($(compgen -W "--json --redact" -- "$cur")) ;;
         paired) COMPREPLY=($(compgen -W "--json --names" -- "$cur")) ;;
         scan) COMPREPLY=($(compgen -W "--json" -- "$cur")) ;;
         hfp|auto-hfp) [[ $prev == "$cmd" ]] && COMPREPLY=($(compgen -W "on off" -- "$cur")) ;;

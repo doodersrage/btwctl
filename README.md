@@ -182,7 +182,8 @@ btwctl gui                 # settings window
 btwctl tray                # system tray icon
 btwctl monitor [--notify]  # print (and notify about) headset and setting changes
 btwctl waybar              # status as JSON for a status bar
-btwctl dump                # every readable register (for bug reports)
+btwctl dump                # every readable register
+btwctl dump --redact       # the same, for public bug reports
 btwctl -v <command>        # also show the raw USB traffic
 btwctl --notify <command>  # show the result as a desktop notification
 btwctl --device 041e:XXXX <command>    # try another Creative dongle (see Supported dongles)
@@ -227,7 +228,8 @@ The rule gives access to whoever is logged in at the computer; over SSH, use `su
 For game mode, run `btwctl game-mode` while the game is running: if it says "Running now: none", add a word from the game's command line (see `ps aux`) with `btwctl game-mode add <word>`.
 
 **Something else**
-: Run the command with `-v` (for example `btwctl -v status`) and [open an issue](https://github.com/doodersrage/btwctl/issues) with the output and the output of `btwctl dump`. In the window, **Copy diagnostics** copies the same information.
+: Run the command with `-v` (for example `btwctl -v status`) and [open an issue](https://github.com/doodersrage/btwctl/issues) with the output and the output of `btwctl dump --redact`. In the window, **Copy diagnostics** copies the same information as `dump --redact`.
+  `--redact` hides the serial number, headset names and addresses, and other values that may identify you or the dongle. Headsets are shown as `headset 1`, `headset 2`, … in pairing slot order. It can't be used with `-v`, which prints the raw data: check `-v` output and blank out anything private before posting it (names, addresses and the serial number can appear as text or as hex).
 
 ## Updating and uninstalling
 
@@ -259,7 +261,7 @@ Version 0.7 renamed btw5-switch to **btwctl**, since it now supports more than t
 | Creative BT-W6 | `041e:3132` | Confirmed by a user (firmware 1.1.260429.0814, Sennheiser MOMENTUM True Wireless 4): `status`, `ll` / `hq`, `info` and `dump`; aptX switching was [also reported](https://gist.github.com/RaphaelWimmer/0d0aab0bb361f6ca721de1896bc26876?permalink_comment_id=5351536) on another unit. It speaks the same protocol, so the rest is expected to work too, but hasn't been confirmed |
 | Other Creative BT-W dongles (BT-W3, BT-W4, …) | ? | Unknown; see below |
 
-Both supported dongles are found automatically. **BT-W6 owners:** please [report](https://github.com/doodersrage/btwctl/issues/new/choose) what works, ideally with the output of `btwctl dump`.
+Both supported dongles are found automatically. **BT-W6 owners:** please [report](https://github.com/doodersrage/btwctl/issues/new/choose) what works, ideally with the output of `btwctl dump --redact`.
 
 Other Creative BT-W dongles may speak the same protocol. If `btwctl` finds one, it says so; try it with `btwctl --device 041e:XXXX status` (the USB ID is in `lsusb | grep -i creative`). `dump` is read-only and safe.
 Please [open an issue](https://github.com/doodersrage/btwctl/issues/new/choose) ("Another Creative dongle") with what you find.
@@ -310,7 +312,7 @@ Seen but not yet understood (values on firmware 1.2.230511.1220; none of them ch
 `6b 09 00` → `01`, `6b 09 01` → `04`, `6b 09 02` → `75`, `6b 09 04` → `3c b3 6e 3d 00 02`, `6b 09 05` → `03`, `6b 01` → `01 01`,
 `09 00` → `2b 31 01 01 1e 04` (`041e` is Creative's vendor ID), `09 01 00` → `00 90 ad 3a 21 3c 04`, and the event `6b 06 07` after a scan starts or pairings are forgotten.
 The app also sends `07 01 02`, `10`, `26 01 05`, `2c 01 02` and `39 01 02`, which this dongle rejects with status `81` (probably meant for other Creative devices).
-`btwctl dump` prints all of these, so if you have a different firmware or headset, its output is very welcome in an issue.
+`btwctl dump` prints the readable settings and info fields, so if you have a different firmware or headset, the output of `btwctl dump --redact` is very welcome in an issue (it hides `6b 09 04` and `09 01 00`, which differ between dongles).
 
 **BT-W6** (from `dump` and a capture of Creative's app; keys `02`, `03` and `08` on firmware 1.0.240906.0910 and 1.1.260429.0814, the others on 1.1.260429.0814): the same commands, with these differences in the settings (`6b 09 <key>`):
 

@@ -1,8 +1,9 @@
 import json
+import re
 
 import pytest
 
-from btwctl import cli, device
+from btwctl import __version__, cli, device
 from btwctl import protocol as P
 from tests.fakes import FakeDongle
 
@@ -88,6 +89,36 @@ def test_dump(dongle, capsys):
     assert d["settings (6b 09 <key>)"]["03"] == "40"
     assert d["settings (6b 09 <key>)"]["00"] == "rejected"  # not emulated by the fake
     assert list(d["settings (6b 09 <key>)"]) == [f"{k:02x}" for k in range(0x20)]
+
+
+def test_dump_says_where_it_came_from(dongle, capsys):
+    about = json.loads(run(capsys, "dump", "--json"))["btwctl"]
+    assert about["version"] == __version__
+    assert (about["model"], about["usb_id"]) == ("Creative BT-W5", "041e:3130")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", about["time"])
+    assert "041e:3130" in run(capsys, "dump")
+
+
+def test_dump_without_dongle_info(dongle, capsys, monkeypatch):
+    monkeypatch.setattr("btwctl.device.dongle_info", lambda: None)
+    about = json.loads(run(capsys, "dump", "--json"))["btwctl"]
+    assert about["model"] is None and about["usb_id"] is None
+
+
+@pytest.mark.parametrize("opts", [[], ["--json"]])
+def test_dump_redact(dongle, capsys, opts):
+    plain = run(capsys, "dump", *opts)
+    out = run(capsys, "dump", "--redact", *opts)
+    for private in ("MOMENTUM 4", "ba:52:e9:09:80:c3", "YDSA0180415000934F"):
+        assert private in plain and private not in out
+    assert "headset 1" in out and "1.2.230511.1220" in out
+
+
+def test_dump_redact_refuses_verbose(dongle, capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["-v", "dump", "--redact"])
+    assert "can't be used with -v" in capsys.readouterr().err
+    assert dongle.sent == []
 
 
 def test_waybar(dongle, capsys):
