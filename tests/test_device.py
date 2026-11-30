@@ -227,3 +227,40 @@ def test_btw5_reads_key_03():
         assert d.get_aptx() == 0x40
     assert (P.CMD_BT, bytes([P.BT_GET, P.GET_APTX])) in fake.sent
     assert (P.CMD_BT, bytes([P.BT_GET, P.GET_APTX_ACTIVE])) not in fake.sent
+
+
+def test_redact_dump():
+    import copy
+
+    from btwctl.device import redact_dump
+    a, b, c = "02:00:00:00:00:0a", "02:00:00:00:00:0b", "02:00:00:00:00:0c"
+    zero = "00:00:00:00:00:00"
+    out = {
+        "btwctl": {"version": "1"},
+        "settings (6b 09 <key>)": {"03": "rejected", "04": "3c 01 02 03 00 02", "08": "40 00",
+                                   "09": "ff fe", "0a": "rejected", "0c": "80 00 00 00",
+                                   "0f": '02 48 69  "Hi"', "10": None},
+        "info (09 <field>)": {"00": "32 31", "01 00": "00 01 02", "02": "1.1", "03": "SERIAL"},
+        "connection (6b 06)": {"state": "0b (connected)", "address": b, "name": "Bob's"},
+        "pairing slots (6b 02)": [{"slot": 0, "address": a, "name": "Anna's"},
+                                  {"slot": 1, "address": b, "name": "Bob's"},
+                                  {"slot": 2, "address": zero, "name": ""}],
+    }
+    before = copy.deepcopy(out)
+    r = redact_dump(out)
+    assert out == before   # the original is left alone
+    assert r["btwctl"] == {"version": "1"}
+    assert r["settings (6b 09 <key>)"] == {
+        "03": "rejected", "04": "(hidden)", "08": "40 00", "09": "(hidden)", "0a": "rejected",
+        "0c": "80 00 00 00", "0f": "(hidden)", "10": None}
+    assert r["info (09 <field>)"] == {"00": "32 31", "01 00": "(hidden)", "02": "1.1", "03": "(hidden)"}
+    # numbered by slot, whichever headset is connected
+    assert r["connection (6b 06)"] == {"state": "0b (connected)", "address": "headset 2", "name": "(hidden)"}
+    assert r["pairing slots (6b 02)"] == [{"slot": 0, "address": "headset 1", "name": "(hidden)"},
+                                          {"slot": 1, "address": "headset 2", "name": "(hidden)"},
+                                          {"slot": 2, "address": zero, "name": ""}]
+    # connected, but not in a slot
+    out["connection (6b 06)"]["address"] = c
+    assert redact_dump(out)["connection (6b 06)"]["address"] == "headset 3"
+    out["connection (6b 06)"] = None
+    assert redact_dump(out)["connection (6b 06)"] is None

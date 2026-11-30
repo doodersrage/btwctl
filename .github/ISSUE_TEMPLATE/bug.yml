@@ -13,13 +13,13 @@ body:
     id: verbose
     attributes:
       label: Output with -v
-      description: Run the command that misbehaves with -v, e.g. `btwctl -v status`, and paste everything it prints.
+      description: Run the command that misbehaves with -v, e.g. `btwctl -v status`, and paste what it prints. It can include names, addresses and the serial number, as text or as hex, so please blank out anything private.
       render: text
   - type: textarea
     id: dump
     attributes:
-      label: Output of `btwctl dump`
-      description: Or click "Copy diagnostics" in the window and paste here.
+      label: Output of `btwctl dump --redact`
+      description: Or click "Copy diagnostics" in the window and paste here. If your version doesn't have `--redact`, use `btwctl dump` (or "Copy diagnostics") and blank out the serial number and headset names and addresses.
       render: text
   - type: input
     id: system

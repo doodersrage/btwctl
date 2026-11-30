@@ -19,12 +19,13 @@ body:
     id: lsusb
     attributes:
       label: Output of `lsusb -v -d 041e:XXXX`
+      description: Please blank out the serial number (the `iSerial` line).
       render: text
   - type: textarea
     id: dump
     attributes:
-      label: Output of `btwctl --device 041e:XXXX -v dump`
-      description: Read-only; it only asks the dongle for its settings.
+      label: Output of `btwctl --device 041e:XXXX dump --redact`
+      description: Read-only; it only asks the dongle for its settings. If your version doesn't have `--redact`, leave it out and blank out the serial number and headset names and addresses.
       render: text
   - type: textarea
     id: notes

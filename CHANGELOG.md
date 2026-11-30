@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `dump --redact` hides the serial number, headset names and addresses, and other values that may identify you or the dongle, for posting in public. Headsets are shown as `headset 1`, `headset 2`, … in pairing slot order. It can't be used with `-v`, which prints the raw data.
+- "Copy diagnostics" in the window always hides these.
+- `dump` and "Copy diagnostics" include the btwctl version, the dongle's model and USB ID, and the time (UTC).
+
 ## 0.9.3
 
 - **BT-W6: the aptX mode is shown and can be switched** ([#2](https://github.com/doodersrage/btwctl/issues/2)). The BT-W6 (firmware 1.0.240906.0910 and 1.1.260429.0814) refuses the query the BT-W5 answers, so `status`, the window, the tray, `toggle`, game mode and per-headset settings said "not available" and couldn't act on the mode. On the BT-W6 it's now read from the setting that holds the active mode. Switching uses the same command as before, which is also what Creative's app sends.

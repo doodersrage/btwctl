@@ -4,6 +4,7 @@ import errno
 import sys
 import time
 
+from . import __version__
 from . import protocol as P
 
 VENDOR_ID = 0x041e   # Creative Technology
@@ -120,7 +121,7 @@ class NotFound(BTW5Error):
                 f"  041e:{pid:04x}  {name}" for pid, name in others)
             msg += ("\nIf one of them is a BT-W series Bluetooth dongle, it may speak the same protocol."
                     "\nTry it with:   btwctl --device 041e:XXXX status"
-                    "\nand please open an issue with the output of:   btwctl --device 041e:XXXX dump"
+                    "\nand please open an issue with the output of:   btwctl --device 041e:XXXX dump --redact"
                     "\nhttps://github.com/doodersrage/btwctl/issues")
         super().__init__(msg)
 
@@ -526,8 +527,12 @@ def read_dump(d):
         text = P.prefixed_text(v) if v not in (None, REJECTED) else None
         return show(v) + f'  "{text}"' if text else show(v)
 
+    dongle = dongle_info()
     conn = d.connection()
     return {
+        "btwctl": {"version": __version__, "model": dongle and dongle["model"],
+                   "usb_id": dongle and dongle["usb_id"],
+                   "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
         "settings (6b 09 <key>)": {f"{k:02x}": setting(k) for k in P.GET_KEYS_ALL},
         "info (09 <field>)": {"00": show(d.info(0x00)), "01 00": show(d.info(0x01, [0x00])),
                               "02": d.info_str(P.INFO_FIRMWARE), "03": d.info_str(P.INFO_SERIAL)},
@@ -537,3 +542,32 @@ def read_dump(d):
         "pairing slots (6b 02)": [{"slot": s, "address": P.fmt_addr(a), "name": n}
                                   for s, a, n in d.slots()],
     }
+
+
+HIDDEN = "(hidden)"
+
+
+def redact_dump(out):
+    """A copy of a read_dump() result without what may identify the dongle or its owner.
+
+    Headsets become 'headset 1', 'headset 2', ... in pairing slot order, so they can
+    still be told apart, also between dumps as long as the pairings don't change."""
+    def hide(v):
+        return v if v in (None, "", REJECTED) else HIDDEN
+
+    labels = {}
+
+    def headset(h):
+        addr = h["address"]
+        if addr != P.fmt_addr(P.ZERO_ADDR):
+            addr = labels.setdefault(addr, f"headset {len(labels) + 1}")
+        return {**h, "address": addr, "name": hide(h["name"])}
+
+    slots = [headset(s) for s in out["pairing slots (6b 02)"]]
+    conn = out["connection (6b 06)"]
+    settings = {k: hide(v) if int(k, 16) in P.PRIVATE_KEYS or (v and '"' in v) else v
+                for k, v in out["settings (6b 09 <key>)"].items()}
+    info = {k: hide(v) if k in ("01 00", f"{P.INFO_SERIAL:02x}") else v
+            for k, v in out["info (09 <field>)"].items()}
+    return {**out, "settings (6b 09 <key>)": settings, "info (09 <field>)": info,
+            "connection (6b 06)": conn and headset(conn), "pairing slots (6b 02)": slots}

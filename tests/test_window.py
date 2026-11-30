@@ -241,3 +241,14 @@ def test_remember_during_a_game_doesnt_store_low_latency(app, make, monkeypatch)
     w = make(FakeDongle(aptx=0x20))                       # game mode forced Low Latency
     w.remember.click()
     assert "aptx" not in Config().preferences("ba:52:e9:09:80:c3")
+
+
+def test_copy_diagnostics_is_redacted(app, make):
+    w = make(FakeDongle())
+    app.clipboard().clear()
+    w.copy_diagnostics()
+    wait(app, lambda: "headset 1" in app.clipboard().text())
+    text = app.clipboard().text()
+    for private in ("MOMENTUM 4", "ba:52:e9:09:80:c3", "YDSA0180415000934F"):
+        assert private not in text
+    assert "041e:3130" in text

@@ -11,7 +11,7 @@ import threading
 from . import protocol as P
 from . import service
 from .config import Config
-from .device import Busy, NotFound, read_dump
+from .device import Busy, NotFound, read_dump, redact_dump
 from .i18n import tr
 from .qt import QtCore, QtGui, QtWidgets, Signal, Worker, run_app, snapshot, theme_icon
 
@@ -245,7 +245,8 @@ class Window(W.QMainWindow):
         form.addRow(tr("Firmware:"), self.firmware)
         form.addRow(tr("Serial number:"), self.serial)
         self.diag_btn = W.QPushButton(theme_icon("edit-copy"), tr("Copy diagnostics"))
-        self.diag_btn.setToolTip(tr("Copy every readable register as JSON, for bug reports"))
+        self.diag_btn.setToolTip(tr("Copy every readable register as JSON, for bug reports "
+                                      "(without the serial number or headset names and addresses)"))
         self.diag_btn.clicked.connect(self.copy_diagnostics)
         row = W.QHBoxLayout()
         row.addWidget(self.diag_btn)
@@ -607,7 +608,8 @@ class Window(W.QMainWindow):
         def done(out):
             W.QApplication.clipboard().setText(json.dumps(out, indent=2))
             self.say(tr("Diagnostics copied to the clipboard."), kind="ok")
-        self.act(tr("Reading every register"), read_dump, done, refresh_after=())
+        self.act(tr("Reading every register"), lambda d: redact_dump(read_dump(d)), done,
+                 refresh_after=())
 
     # --- scanning ----------------------------------------------------------------
 
