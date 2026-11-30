@@ -63,6 +63,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.9.4" date="2026-11-30">
+      <description>
+        <p>Diagnostics for bug reports hide the serial number and headset names and addresses, and include the btwctl version and dongle model.</p>
+      </description>
+    </release>
     <release version="0.9.3" date="2026-11-22">
       <description>
         <p>BT-W6: the aptX Adaptive mode is shown and can be switched, including by game mode and per-headset settings.</p>

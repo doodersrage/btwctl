@@ -1,3 +1,10 @@
+btwctl (0.9.4) unstable; urgency=medium
+
+  * Add dump --redact, and hide identifying values in "Copy diagnostics";
+    see CHANGELOG.md.
+
+ -- Robert McDowell <doodersrage@gmail.com>  Mon, 30 Nov 2026 16:09:03 -0500
+
 btwctl (0.9.3) unstable; urgency=medium
 
   * BT-W6: read the aptX mode from the setting it answers; see CHANGELOG.md.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.4
 
 - `dump --redact` hides the serial number, headset names and addresses, and other values that may identify you or the dongle, for posting in public. Headsets are shown as `headset 1`, `headset 2`, … in pairing slot order. It can't be used with `-v`, which prints the raw data.
 - "Copy diagnostics" in the window always hides these.
