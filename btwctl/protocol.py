@@ -43,9 +43,10 @@ SCAN_START, SCAN_CONNECT = 0x01, 0x02
 SET_HFP, SET_AUTO_HFP, SET_APTX = 0x01, 0x02, 0x03
 # ... and the keys that read the current state back (09)
 GET_HFP, GET_AUTO_HFP, GET_APTX, GET_APTX_ACTIVE = 0x06, 0x07, 0x03, 0x08
-# every key 'dump' reads. Most meanings are unknown; on the BT-W6 key 08 and 0c
-# follow the aptX mode, 09 is the device name ('BT-W6 08', e.g. for Auracast)
-# and 0a is a short string ('000000').
+# every key 'dump' reads. Most meanings are unknown; on the BT-W6 key 08 is the
+# active aptX mode, 09 is the device name (e.g. 'BT-W6 08', maybe for Auracast)
+# and 0a is a short string ('000000'). 0c was thought to follow the aptX
+# mode but doesn't always match it (it was 80 with 08 at 40 00, see issue #4).
 GET_KEYS_ALL = range(0x00, 0x20)
 
 INFO_FIRMWARE, INFO_SERIAL = 0x02, 0x03

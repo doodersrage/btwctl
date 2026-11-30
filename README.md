@@ -318,12 +318,12 @@ The app also sends `07 01 02`, `10`, `26 01 05`, `2c 01 02` and `39 01 02`, whic
 |---|---|
 | `02`, `03` | rejected (status `80`), also with an aptX Adaptive headset connected, so the aptX mode is read from `08` |
 | `08` | active aptX mode as two bytes: `40 00` High Quality, `20 00` Low Latency. Writing it (`6b 0a 08 ..`) is acked but changes nothing; set the mode with `6b 0a 03 <val>` as on the BT-W5 |
-| `09` | device name as `<len> <ascii>`: `BT-W6 08` (probably the name it uses for Auracast) |
+| `09` | device name as `<len> <ascii>`: `BT-W6 08` on one dongle, `BT-W6 09` on another (probably the name it uses for Auracast) |
 | `0a` | `<len> <ascii>`: `000000` |
 | `0b` | `f5 03 00 00` |
-| `0c` | `<mode> 00 00 00`, follows the aptX mode; also sent unprompted after a connect or mode change |
+| `0c` | `<value> 00 00 00`, meaning unknown. It was first thought to follow the aptX mode, but doesn't always match it: with `08` at `40 00`, it was `40` in one dump and `80` in another, with a different headset and different HFP and auto-HFP settings ([#4](https://github.com/doodersrage/btwctl/issues/4)). Also sent unprompted after a connect or mode change |
 | `0d`, `10` | `00`; `0d` is also sent unprompted after a connect |
-| `0e` | `07 40 00 00` (second byte maybe the aptX mode) |
+| `0e` | `07 40 00 00` or `07 00 00 00`, meaning unknown. The second byte isn't simply the aptX mode: it was `00` with `08` at `40 00` |
 | `0f` | `00 00` |
 | `11`–`1f` | rejected |
 
