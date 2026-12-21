@@ -323,7 +323,7 @@ The app also sends `07 01 02`, `10`, `26 01 05`, `2c 01 02` and `39 01 02`, whic
 | `09` | device name as `<len> <ascii>`: `BT-W6 08` on one dongle, `BT-W6 09` on another (probably the name it uses for Auracast) |
 | `0a` | `<len> <ascii>`: `000000` |
 | `0b` | `f5 03 00 00` |
-| `0c` | `<value> 00 00 00`, meaning unknown. It was first thought to follow the aptX mode, but doesn't always match it: with `08` at `40 00`, it was `40` in one dump and `80` in another, with a different headset and different HFP and auto-HFP settings ([#4](https://github.com/doodersrage/btwctl/issues/4)). Also sent unprompted after a connect or mode change |
+| `0c` | `<value> 00 00 00`, meaning unknown. Seen as `20` with `08` at `20 00` (one dump), and as `40` or `80` with `08` at `40 00`. It isn't tied to the headset or the HFP settings: in one log it went from `40` to `80` with the same headset and no HFP or aptX mode change shown ([#4](https://github.com/doodersrage/btwctl/issues/4)). It may be the link mode actually in use (`80` could be aptX Lossless), but that's a guess. Also sent unprompted after a connect or mode change |
 | `0d`, `10` | `00`; `0d` is also sent unprompted after a connect |
 | `0e` | `07 40 00 00` or `07 00 00 00`, meaning unknown. The second byte isn't simply the aptX mode: it was `00` with `08` at `40 00` |
 | `0f` | `00 00` |
